@@ -1,0 +1,240 @@
+/* --- Блочная модель: единый расчёт размеров --- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-size: 15px;
+    color: #2c3e50;
+    background-color: #ecf0f1;
+}
+
+/* --- Каркас: flex-контейнер страницы --- */
+.agro {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* --- Боковая панель: фиксированная ширина --- */
+.agro__sidebar {
+    flex: 0 0 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px 16px;
+    background-color: #2c3e50;
+}
+
+.agro__logo {
+    margin: 0;
+    font-size: 18px;
+    color: #ffffff;
+    text-align: center;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav__link {
+    display: block;
+    padding: 10px 12px;
+    border-left: 3px solid transparent;
+    color: #ecf0f1;
+    text-decoration: none;
+}
+
+.nav__link--active {
+    border-left-color: #27ae60;
+    background-color: rgb(52, 73, 94);
+}
+
+/* --- Рабочая область: занимает оставшееся место --- */
+.agro__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+}
+
+/* --- Строка заголовка --- */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border: 1px solid #cccccc;
+    background-color: #ffffff;
+}
+
+.topbar__title {
+    margin: 0;
+    font-size: 20px;
+}
+
+.topbar__status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.topbar__time {
+    font-family: Consolas, monospace;
+    color: #7f8c8d;
+}
+
+/* --- Карточки датчиков: перенос строк, align-content --- */
+.sensor-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 16px;
+}
+
+.sensor-card {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #d5dbdb;
+    border-top: 4px solid #27ae60;
+    background-color: #ffffff;
+}
+
+.sensor-card--warning {
+    border-top-color: #e67e22;
+}
+
+/* order: выводим карточку «Полив: статус» после остальных */
+.sensor-card--order {
+    order: 10;
+}
+
+.sensor-card__name {
+    margin: 0;
+    font-size: 14px;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.sensor-card__value {
+    margin: 0;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* --- Статусы --- */
+.status {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 2px 10px;
+    font-size: 12px;
+}
+
+.status--ok {
+    color: #ffffff;
+    background-color: #27ae60;
+}
+
+.status--warning {
+    color: #2c3e50;
+    background-color: #e67e22;
+}
+
+/* --- Журнал событий --- */
+.event-log {
+    flex: 1;
+    padding: 16px;
+    border: 1px solid #cccccc;
+    background-color: #ffffff;
+}
+
+.event-log__title {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.event-log__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.event-log__item {
+    padding: 8px 12px;
+    border-left: 3px solid #bdc3c7;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+}
+
+.event-log__item--warning {
+    border-left-color: #e74c3c;
+    background-color: rgba(231, 76, 60, 0.08);
+}
+
+/* --- Обрезка длинного текста --- */
+/*
+   min-width: 0 на flex-элементе позволяет его содержимому
+   сжиматься. Без min-width: 0 длинная строка «распирает»
+   flex-элемент и ломает раскладку.
+   overflow: hidden + white-space: nowrap + text-overflow: ellipsis
+   обрезают строку с многоточием.
+*/
+.event-log__list {
+    min-width: 0;
+}
+
+.event-log__item--long {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+/* --- Схлопывание margin и его предотвращение --- */
+/*
+   Демонстрация: если бы у .sensor-card не было border-top,
+   вертикальные margin между карточками схлопнулись бы.
+   В этом макете margin не используется (используется gap),
+   поэтому схлопывание не возникает.
+
+   Ниже — пример:
+   .demo-collapse p { margin: 16px 0; }  /* схлопнется до 16px */
+   .demo-no-collapse p { margin: 0; }    /* + padding у родителя */
+   .demo-no-collapse { padding: 1px 0; } /* предотвращает схлопывание */
+*/
+
+/* --- Сочетание content-box и border-box --- */
+/*
+   Глобально применён border-box.
+   Для .demo-content-box явно возвращаем content-box,
+   чтобы показать разницу в DevTools.
+*/
+.demo-content-box {
+    box-sizing: content-box;
+    width: 200px;
+    padding: 20px;
+    border: 2px solid #e74c3c;
+    background-color: #fdedec;
+}
+
+.demo-border-box {
+    box-sizing: border-box;
+    width: 200px;
+    padding: 20px;
+    border: 2px solid #27ae60;
+    background-color: #eafaf1;
+}
